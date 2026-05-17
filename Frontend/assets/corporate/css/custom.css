@@ -1,0 +1,27 @@
+/* here you can put your own css to customize and override the theme */
+
+/* Keep header logo compact and aligned across pages */
+.ecommerce .header .site-logo {
+  width: 120px;
+  height: 100px;
+  margin-right: 40px;
+  padding: 0;
+  background: url("../img/logos/logo.png") left center / contain no-repeat;
+}
+
+/* Use CSS-rendered logo to avoid transparent image whitespace */
+.ecommerce .header .site-logo img {
+  display: none;
+}
+
+.ecommerce .reduce-header .site-logo {
+  height: 52px;
+}
+
+@media (max-width: 767px) {
+  .ecommerce .header .site-logo {
+    width: 170px;
+    height: 46px;
+    margin-right: 20px;
+  }
+}

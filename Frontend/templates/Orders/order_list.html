@@ -1,0 +1,43 @@
+{% extends 'coreFE/base.html' %}
+{% load static %}
+
+{% block title %}My Orders - Hurrain Clothing{% endblock %}
+
+{% block content %}
+<div class="main">
+  <div class="container">
+    <h1>My Orders</h1>
+    <div id="orders-container">
+      <p>Loading orders...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// Fetch orders from DRF API
+fetch('/api/orders/')
+    .then(response => response.json())
+    .then(data => {
+        const container = document.getElementById('orders-container');
+        if (data.length === 0) {
+            container.innerHTML = '<p>You have no orders yet.</p><a href="{% url "coreFE:product_list" %}" class="btn btn-primary">Start Shopping</a>';
+        } else {
+            let html = '<table class="table table-bordered"><thead><tr><th>Order Number</th><th>Date</th><th>Status</th><th>Total</th><th>Action</th></tr></thead><tbody>';
+            data.forEach(order => {
+                html += `<tr>
+                    <td>${order.order_number}</td>
+                    <td>${new Date(order.created_at).toLocaleDateString()}</td>
+                    <td>${order.status}</td>
+                    <td>$${order.total}</td>
+                    <td><a href="{% url "coreFE:order_detail" pk=0 %}" class="btn btn-sm btn-default">View</a></td>
+                </tr>`.replace('0', order.id);
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+    })
+    .catch(error => {
+        document.getElementById('orders-container').innerHTML = '<p>Error loading orders. Please try again later.</p>';
+    });
+</script>
+{% endblock %}

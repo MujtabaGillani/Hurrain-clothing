@@ -1,0 +1,68 @@
+{% extends 'coreFE/base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile - Hurrain Clothing{% endblock %}
+
+{% block content %}
+<div class="main">
+  <div class="container">
+    <h1>Edit Profile</h1>
+    <div class="row">
+      <div class="col-md-8">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" name="phone" value="{{ profile.phone }}" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <textarea name="address" class="form-control">{{ profile.address }}</textarea>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>City</label>
+                <input type="text" name="city" value="{{ profile.city }}" class="form-control">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>State</label>
+                <input type="text" name="state" value="{{ profile.state }}" class="form-control">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Zip Code</label>
+                <input type="text" name="zip_code" value="{{ profile.zip_code }}" class="form-control">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Country</label>
+                <input type="text" name="country" value="{{ profile.country }}" class="form-control">
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Date of Birth</label>
+            <input type="date" name="date_of_birth" value="{{ profile.date_of_birth|date:'Y-m-d' }}" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Profile Picture</label>
+            <input type="file" name="profile_picture" class="form-control">
+            {% if profile.profile_picture %}
+            <img src="{{ profile.profile_picture.url }}" alt="Profile Picture" style="max-width:200px; margin-top:10px;">
+            {% endif %}
+          </div>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <a href="{% url 'userprofile:profile' %}" class="btn btn-default">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'coreFE/base.html' %}
+{% load static %}
+
+{% block title %}Order {{ order.order_number }} - Hurrain Clothing{% endblock %}
+
+{% block content %}
+<div class="main">
+  <div class="container">
+    <h1>Order {{ order.order_number }}</h1>
+    <div class="row">
+      <div class="col-md-8">
+        <h2>Order Items</h2>
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Quantity</th>
+              <th>Price</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr>
+              <td>{{ item.product.name }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>${{ item.price }}</td>
+              <td>${{ item.subtotal }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="col-md-4">
+        <h2>Order Information</h2>
+        <p><strong>Status:</strong> {{ order.get_status_display }}</p>
+        <p><strong>Payment Status:</strong> {{ order.get_payment_status_display }}</p>
+        <p><strong>Subtotal:</strong> ${{ order.subtotal }}</p>
+        <p><strong>Shipping:</strong> ${{ order.shipping }}</p>
+        <p><strong>Tax:</strong> ${{ order.tax }}</p>
+        <p><strong>Total:</strong> ${{ order.total }}</p>
+        <h3>Shipping Address</h3>
+        <p>
+          {{ order.first_name }} {{ order.last_name }}<br>
+          {{ order.address }}<br>
+          {{ order.city }}, {{ order.state }} {{ order.zip_code }}<br>
+          {{ order.country }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

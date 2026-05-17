@@ -1,0 +1,69 @@
+{% extends 'coreFE/base.html' %}
+{% load static %}
+
+{% block title %}Order Details - Hurrain Clothing{% endblock %}
+
+{% block content %}
+<div class="main">
+  <div class="container">
+    <h1>Order Details</h1>
+    <div id="order-container">
+      <p>Loading order details...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// Fetch order details from DRF API
+const orderId = {{ pk }};
+fetch(`/api/orders/${orderId}/`)
+    .then(response => response.json())
+    .then(data => {
+        const container = document.getElementById('order-container');
+        let html = `
+            <div class="row">
+                <div class="col-md-8">
+                    <h2>Order Items</h2>
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+        data.items.forEach(item => {
+            html += `<tr>
+                <td>${item.product_name}</td>
+                <td>${item.quantity}</td>
+                <td>$${item.price}</td>
+                <td>$${item.subtotal}</td>
+            </tr>`;
+        });
+        html += `</tbody></table></div>
+                <div class="col-md-4">
+                    <h2>Order Information</h2>
+                    <p><strong>Status:</strong> ${data.status}</p>
+                    <p><strong>Payment Status:</strong> ${data.payment_status}</p>
+                    <p><strong>Subtotal:</strong> $${data.subtotal}</p>
+                    <p><strong>Shipping:</strong> $${data.shipping}</p>
+                    <p><strong>Tax:</strong> $${data.tax}</p>
+                    <p><strong>Total:</strong> $${data.total}</p>
+                    <h3>Shipping Address</h3>
+                    <p>
+                        ${data.first_name} ${data.last_name}<br>
+                        ${data.address}<br>
+                        ${data.city}, ${data.state} ${data.zip_code}<br>
+                        ${data.country}
+                    </p>
+                </div>
+            </div>`;
+        container.innerHTML = html;
+    })
+    .catch(error => {
+        document.getElementById('order-container').innerHTML = '<p>Error loading order details. Please try again later.</p>';
+    });
+</script>
+{% endblock %}

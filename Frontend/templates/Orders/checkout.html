@@ -1,0 +1,160 @@
+{% extends 'coreFE/base.html' %}
+{% load static %}
+
+{% block title %}Checkout - Hurrain Clothing{% endblock %}
+
+{% block content %}
+<div class="main">
+  <div class="container">
+    <h1>Checkout</h1>
+    <div class="row">
+      <div class="col-md-8">
+        <form id="checkout-form" method="post">
+          {% csrf_token %}
+          <h2>Shipping Information</h2>
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" name="first_name" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" name="last_name" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" name="phone" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <textarea name="address" class="form-control" required></textarea>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>City</label>
+                <input type="text" name="city" class="form-control" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>State</label>
+                <input type="text" name="state" class="form-control" required>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Zip Code</label>
+                <input type="text" name="zip_code" class="form-control" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Country</label>
+                <input type="text" name="country" class="form-control" required>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes (Optional)</label>
+            <textarea name="notes" class="form-control"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Place Order</button>
+        </form>
+      </div>
+      <div class="col-md-4">
+        <h2>Order Summary</h2>
+        <table class="table">
+          <tbody>
+            {% for item in cart_items %}
+            <tr>
+              <td>{{ item.product.name }} x {{ item.quantity }}</td>
+              <td>${{ item.subtotal }}</td>
+            </tr>
+            {% endfor %}
+            <tr>
+              <td><strong>Subtotal</strong></td>
+              <td><strong>${{ cart.total|floatformat:2 }}</strong></td>
+            </tr>
+            <tr>
+              <td>Shipping</td>
+              <td>$10.00</td>
+            </tr>
+            <tr>
+              <td>Tax (10%)</td>
+              <td>Calculated at checkout</td>
+            </tr>
+            <tr>
+              <td><strong>Estimated Total</strong></td>
+              <td><strong>~${{ cart.total|floatformat:2 }}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Handle form submission via DRF API
+document.getElementById('checkout-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    
+    // Get cart items for order
+    const items = [
+        {% for item in cart_items %}
+        {
+            product_id: {{ item.product.id }},
+            quantity: {{ item.quantity }},
+            price: {{ item.product.price }}
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    const data = {
+        first_name: formData.get('first_name'),
+        last_name: formData.get('last_name'),
+        email: formData.get('email'),
+        phone: formData.get('phone'),
+        address: formData.get('address'),
+        city: formData.get('city'),
+        state: formData.get('state'),
+        zip_code: formData.get('zip_code'),
+        country: formData.get('country'),
+        notes: formData.get('notes'),
+        items: items
+    };
+    
+    fetch('/api/orders/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        credentials: 'include',
+        body: JSON.stringify(data)
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.json();
+        }
+        throw new Error('Network response was not ok');
+    })
+    .then(data => {
+        if (data.order_number) {
+            window.location.href = '{% url "coreFE:order_detail" pk=0 %}'.replace('0', data.id);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error placing order. Please try again.');
+    });
+});
+</script>
+{% endblock %}

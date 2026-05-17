@@ -1,0 +1,84 @@
+{% extends 'coreFE/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - Hurrain Clothing{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'plugins/fancybox/source/jquery.fancybox.css' %}" rel="stylesheet">
+<link href="{% static 'plugins/rateit/src/rateit.css' %}" rel="stylesheet" type="text/css">
+{% endblock %}
+
+{% block content %}
+<div class="main">
+  <div class="container">
+    <div class="row margin-bottom-40">
+      <div class="col-md-5 col-sm-5">
+        <div class="product-main-image">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-responsive">
+          {% else %}
+            <img src="{% static 'pages/img/products/model1.jpg' %}" alt="{{ product.name }}" class="img-responsive">
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-md-7 col-sm-7">
+        <h2>{{ product.name }}</h2>
+        <div class="price-availability-block clearfix">
+          <div class="price">
+            <strong><span>$</span>{{ product.price }}</strong>
+            {% if product.compare_price %}
+            <em>$<span>{{ product.compare_price }}</span></em>
+            {% endif %}
+          </div>
+          <div class="availability">
+            Availability: <strong>{% if product.stock > 0 %}In Stock{% else %}Out of Stock{% endif %}</strong>
+          </div>
+        </div>
+        <div class="description">
+          <p>{{ product.description }}</p>
+        </div>
+        <form method="post" action="{% url 'cart:add_to_cart' product_id=product.id %}">
+          {% csrf_token %}
+          <div class="product-page-cart">
+            <div class="product-quantity">
+              <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control input-sm">
+            </div>
+            <button class="btn btn-primary" type="submit" {% if product.stock == 0 %}disabled{% endif %}>Add to cart</button>
+          </div>
+        </form>
+        <div class="product-page-options">
+          <a href="{% url 'review:add_review' product_id=product.id %}" class="btn btn-default">Write a Review</a>
+          <a href="{% url 'review:product_reviews' product_id=product.id %}" class="btn btn-default">View Reviews</a>
+        </div>
+      </div>
+    </div>
+    
+    {% if related_products %}
+    <div class="row margin-bottom-40">
+      <div class="col-md-12">
+        <h2>Related Products</h2>
+        <div class="owl-carousel owl-carousel5">
+          {% for related in related_products %}
+          <div>
+            <div class="product-item">
+              <div class="pi-img-wrapper">
+                <a href="{% url 'coreFE:product_detail' slug=related.slug %}">
+                  {% if related.image %}
+                    <img src="{{ related.image.url }}" class="img-responsive" alt="{{ related.name }}">
+                  {% else %}
+                    <img src="{% static 'pages/img/products/model1.jpg' %}" class="img-responsive" alt="{{ related.name }}">
+                  {% endif %}
+                </a>
+              </div>
+              <h3><a href="{% url 'coreFE:product_detail' slug=related.slug %}">{{ related.name }}</a></h3>
+              <div class="pi-price">${{ related.price }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
